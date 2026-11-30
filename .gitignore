@@ -147,3 +147,28 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# --- Smart Mobility (backend Python, Expo, segreti) ---
+.env.local
+*.env
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.expo/
+dist/
+web-build/
+build/
+.next/
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.claude/settings.local.json
+.svn/
+*.pyc
+mobile/.env
