@@ -56,9 +56,9 @@ export default function FormAutenticazione() {
           <>
             <div className="role-tabs">
               {ROLES.map((r) => (
-                <div key={r.key} className={`role-tab ${role === r.key ? 'active' : ''}`} onClick={() => setRole(r.key)}>
+                <button type="button" key={r.key} className={`role-tab ${role === r.key ? 'active' : ''}`} aria-pressed={role === r.key} onClick={() => setRole(r.key)}>
                   {r.label}
-                </div>
+                </button>
               ))}
             </div>
             <div className="grid cols-2" style={{ gap: 10 }}>
@@ -98,9 +98,9 @@ export default function FormAutenticazione() {
 
         <p className="auth-sub" style={{ marginTop: 16, textAlign: 'center' }}>
           {mode === 'login' ? 'Non hai un account? ' : 'Hai già un account? '}
-          <span className="link" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>
+          <button type="button" className="link" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>
             {mode === 'login' ? 'Registrati' : 'Accedi'}
-          </span>
+          </button>
         </p>
 
         {mode === 'login' && (

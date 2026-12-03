@@ -128,17 +128,19 @@ function DisponibilitaAree() {
       {/* KPI bar — click per filtrare */}
       <div className="grid cols-4" style={{ marginBottom: 16 }}>
         {(Object.keys(STATO_CONFIG) as StatoArea[]).map((s) => (
-          <div
+          <button
+            type="button"
             key={s}
-            className="card"
-            style={{ cursor: 'pointer', borderColor: filtro === s ? STATO_CONFIG[s].color : undefined }}
+            className="card card-button"
+            style={{ borderColor: filtro === s ? STATO_CONFIG[s].color : undefined }}
+            aria-pressed={filtro === s}
             onClick={() => setFiltro(filtro === s ? 'tutti' : s)}
           >
-            <div className="stat-value" style={{ color: STATO_CONFIG[s].color }}>
+            <span className="stat-value" style={{ color: STATO_CONFIG[s].color }}>
               {STATO_CONFIG[s].icon} {counts[s]}
-            </div>
-            <div className="stat-label">Aree {STATO_CONFIG[s].label}</div>
-          </div>
+            </span>
+            <span className="stat-label">Aree {STATO_CONFIG[s].label}</span>
+          </button>
         ))}
       </div>
 
