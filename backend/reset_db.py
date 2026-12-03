@@ -2,7 +2,7 @@
 
 Mantiene veicoli, parcheggi, promozioni e aree di restrizione.
 Cancella tutti gli utenti, corse, transazioni, messaggi.
-Poi ricrea l'utente demo: claudio@smartmobility.it / password123
+Poi ricrea l'utente demo previsto da app/seed.py (credenziali non riportate qui).
 
 Uso (con Docker):
   docker exec smart_mobility_api python reset_db.py
