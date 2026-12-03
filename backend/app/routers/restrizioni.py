@@ -1,6 +1,7 @@
 """GestioneRestrizioni — aree di restrizione geografica (AP.04).
 Lettura aperta a operatore/amministrazione; scrittura solo Amministrazione."""
 import json
+import logging
 import math
 import urllib.parse
 import urllib.request
@@ -12,6 +13,8 @@ from ..database import get_db
 from ..deps import get_current_user, require_role
 from ..models import AreaRestrizione, User
 from ..schemas import AreaRestrizioneConfiguraIn, AreaRestrizioneIn, AreaRestrizioneOut, AreaRestrizioneUpdate
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/aree-restrizione", tags=["restrizioni"])
 
@@ -65,8 +68,9 @@ def _geocode_first(address: str) -> tuple[float, float] | None:
             results = json.loads(resp.read())
         if results:
             return float(results[0]["lat"]), float(results[0]["lon"])
-    except Exception:
-        pass
+    except Exception as exc:  # rete, timeout, JSON o campi mancanti
+        # [C11] Prima l'errore veniva ignorato senza traccia: ora resta nei log.
+        logger.warning("Geocoding Nominatim non riuscito: %s", exc)
     return None
 
 

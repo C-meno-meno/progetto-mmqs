@@ -1,6 +1,7 @@
 """GestioneAmministrazione — statistiche e report aggregati (AP.01–AP.05).
 Tutte le route richiedono ruolo AMMINISTRAZIONE. Dati anonimi e aggregati (GDPR)."""
 import json
+import logging
 import urllib.parse
 import urllib.request
 from collections import Counter
@@ -14,6 +15,8 @@ from ..database import get_db
 from ..deps import get_current_user, require_role
 from ..models import Ride, Segnalazione, User, Vehicle
 from ..schemas import SegnalazioneZonaIn, SegnalazioneZonaOut
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/amministrazione", tags=["amministrazione"],
@@ -226,8 +229,9 @@ def _geocode_first(address: str) -> tuple[float, float] | None:
             results = json.loads(resp.read())
         if results:
             return float(results[0]["lat"]), float(results[0]["lon"])
-    except Exception:
-        pass
+    except Exception as exc:  # rete, timeout, JSON o campi mancanti
+        # [C11] Prima l'errore veniva ignorato senza traccia: ora resta nei log.
+        logger.warning("Geocoding Nominatim non riuscito: %s", exc)
     return None
 
 
@@ -332,16 +336,24 @@ def report_aggregato(
 ):
     """AP.05 — Report aggregato sulla mobilità con filtri temporali. Dati anonimi/aggregati."""
     q = db.query(Ride).filter(Ride.status == "completed")
+    # [C11] Una data non valida veniva ignorata in silenzio (report senza filtro):
+    # ora risponde 422 come report_tratte.
     if from_date:
         try:
             q = q.filter(Ride.started_at >= datetime.fromisoformat(from_date))
         except ValueError:
-            pass
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "Formato data inizio non valido (atteso YYYY-MM-DD)",
+            )
     if to_date:
         try:
             q = q.filter(Ride.started_at <= datetime.fromisoformat(to_date))
         except ValueError:
-            pass
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "Formato data fine non valido (atteso YYYY-MM-DD)",
+            )
     rides = q.all()
 
     tot_corse = len(rides)
