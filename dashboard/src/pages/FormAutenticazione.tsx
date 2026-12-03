@@ -63,34 +63,34 @@ export default function FormAutenticazione() {
             </div>
             <div className="grid cols-2" style={{ gap: 10 }}>
               <div>
-                <label>Nome</label>
-                <input value={form.name} onChange={(e) => set('name', e.target.value)} required />
+                <label htmlFor="auth-name">Nome</label>
+                <input id="auth-name" value={form.name} onChange={(e) => set('name', e.target.value)} required />
               </div>
               <div>
-                <label>Cognome</label>
-                <input value={form.surname} onChange={(e) => set('surname', e.target.value)} />
+                <label htmlFor="auth-surname">Cognome</label>
+                <input id="auth-surname" value={form.surname} onChange={(e) => set('surname', e.target.value)} />
               </div>
             </div>
-            <label>Telefono</label>
-            <input value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+            <label htmlFor="auth-phone">Telefono</label>
+            <input id="auth-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
             {role === 'AMMINISTRAZIONE' ? (
               <>
-                <label>Ente di appartenenza</label>
-                <input value={form.ente_appartenenza} onChange={(e) => set('ente_appartenenza', e.target.value)} placeholder="es. Comune di Bari" />
+                <label htmlFor="auth-ente">Ente di appartenenza</label>
+                <input id="auth-ente" value={form.ente_appartenenza} onChange={(e) => set('ente_appartenenza', e.target.value)} placeholder="es. Comune di Bari" />
               </>
             ) : (
               <>
-                <label>Zona di competenza</label>
-                <input value={form.zona_competenza} onChange={(e) => set('zona_competenza', e.target.value)} placeholder="es. Bari Centro" />
+                <label htmlFor="auth-zona">Zona di competenza</label>
+                <input id="auth-zona" value={form.zona_competenza} onChange={(e) => set('zona_competenza', e.target.value)} placeholder="es. Bari Centro" />
               </>
             )}
           </>
         )}
 
-        <label>Email</label>
-        <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} required />
-        <label>Password</label>
-        <input type="password" value={form.password} onChange={(e) => set('password', e.target.value)} required />
+        <label htmlFor="auth-email">Email</label>
+        <input id="auth-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} required />
+        <label htmlFor="auth-password">Password</label>
+        <input id="auth-password" type="password" value={form.password} onChange={(e) => set('password', e.target.value)} required />
 
         <button className="btn-primary" type="submit" disabled={busy} style={{ width: '100%', marginTop: 18, padding: 12 }}>
           {busy ? 'Attendere…' : mode === 'login' ? 'Accedi' : 'Registrati'}

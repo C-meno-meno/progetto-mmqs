@@ -535,8 +535,8 @@ function Tracciamento() {
     <div className="grid cols-2">
       <div className="card">
         <h3>OP.05 — Tracciamento in tempo reale</h3>
-        <label>Seleziona un mezzo</label>
-        <select value={sel ?? ''} onChange={(e) => setSel(e.target.value ? Number(e.target.value) : null)}>
+        <label htmlFor="tracking-mezzo">Seleziona un mezzo</label>
+        <select id="tracking-mezzo" value={sel ?? ''} onChange={(e) => setSel(e.target.value ? Number(e.target.value) : null)}>
           <option value="">— scegli —</option>
           {flotta.map((v) => <option key={v.id} value={v.id}>{v.name} ({v.model})</option>)}
         </select>

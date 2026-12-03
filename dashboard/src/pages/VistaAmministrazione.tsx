@@ -132,16 +132,16 @@ function Aree() {
 
       <div className="card">
         <h3>AP.04 — Configura area con restrizioni</h3>
-        <label>Nome area</label>
-        <input value={form.nome} onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))} placeholder="es. ZTL Centro" />
-        <label>Tipo restrizione</label>
-        <select value={form.tipo} onChange={(e) => setForm((f) => ({ ...f, tipo: e.target.value }))}>
+        <label htmlFor="area-nome">Nome area</label>
+        <input id="area-nome" value={form.nome} onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))} placeholder="es. ZTL Centro" />
+        <label htmlFor="area-tipo">Tipo restrizione</label>
+        <select id="area-tipo" value={form.tipo} onChange={(e) => setForm((f) => ({ ...f, tipo: e.target.value }))}>
           {Object.keys(ZONE_COLOR).map((k) => <option key={k} value={k}>{k}</option>)}
         </select>
         <div className="grid cols-3" style={{ gap: 10 }}>
-          <div><label>Lat</label><input value={form.lat} onChange={(e) => setForm((f) => ({ ...f, lat: +e.target.value }))} /></div>
-          <div><label>Lng</label><input value={form.lng} onChange={(e) => setForm((f) => ({ ...f, lng: +e.target.value }))} /></div>
-          <div><label>Raggio (m)</label><input value={form.radius_m} onChange={(e) => setForm((f) => ({ ...f, radius_m: +e.target.value }))} /></div>
+          <div><label htmlFor="area-lat">Lat</label><input id="area-lat" value={form.lat} onChange={(e) => setForm((f) => ({ ...f, lat: +e.target.value }))} /></div>
+          <div><label htmlFor="area-lng">Lng</label><input id="area-lng" value={form.lng} onChange={(e) => setForm((f) => ({ ...f, lng: +e.target.value }))} /></div>
+          <div><label htmlFor="area-raggio">Raggio (m)</label><input id="area-raggio" value={form.radius_m} onChange={(e) => setForm((f) => ({ ...f, radius_m: +e.target.value }))} /></div>
         </div>
         <button className="btn-primary" style={{ marginTop: 16, width: '100%' }} onClick={crea}>Crea area</button>
 
@@ -202,8 +202,8 @@ function ReportExport() {
       <h3>AP.05 — Report aggregato sulla mobilità (dati anonimi)</h3>
       {err && <div className="error-banner">{err}</div>}
       <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
-        <div><label>Da</label><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-        <div><label>A</label><input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+        <div><label htmlFor="report-da">Da</label><input id="report-da" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+        <div><label htmlFor="report-a">A</label><input id="report-a" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
         <div style={{ alignSelf: 'flex-end' }}><button className="btn-primary" onClick={genera}>Genera</button></div>
         <div style={{ alignSelf: 'flex-end' }}><button className="btn-ghost" onClick={esportaCSV} disabled={!rep}>Esporta CSV</button></div>
         <div style={{ alignSelf: 'flex-end' }}><button className="btn-ghost" onClick={() => window.print()} disabled={!rep}>Esporta PDF</button></div>
