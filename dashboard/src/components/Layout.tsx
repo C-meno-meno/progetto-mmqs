@@ -20,9 +20,9 @@ export default function Layout({
       <aside className="sidebar">
         <div className="brand">Smart <span>Mobility</span></div>
         {nav.map((n) => (
-          <div key={n.key} className={`nav-item ${active === n.key ? 'active' : ''}`} onClick={() => onNavigate(n.key)}>
+          <button type="button" key={n.key} className={`nav-item ${active === n.key ? 'active' : ''}`} onClick={() => onNavigate(n.key)}>
             {n.label}
-          </div>
+          </button>
         ))}
         <div className="spacer" />
         <div className="role-badge">{role}</div>
