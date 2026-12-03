@@ -2,14 +2,15 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+COPY package*.json ./
+
 # Il container gira con l'utente non privilegiato "node" (già presente nell'immagine):
-# /app gli appartiene, così può creare node_modules e la cartella .expo.
-RUN chown node:node /app
+# /app e i file package*.json gli appartengono, così può installare le dipendenze
+# (aggiornando package-lock.json) e creare node_modules e la cartella .expo.
+RUN chown -R node:node /app
 USER node
 
-COPY package*.json ./
-# --no-save: package-lock.json è copiato come root e non va riscritto durante l'installazione.
-RUN npm install --no-save --legacy-peer-deps
+RUN npm install --legacy-peer-deps
 
 COPY . .
 
