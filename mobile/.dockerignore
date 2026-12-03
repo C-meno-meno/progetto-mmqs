@@ -1,0 +1,13 @@
+# File esclusi dal contesto di build Docker: COPY . . non li porta nell'immagine.
+# Dipendenze e cache locali (nell'immagine si installano con npm ci)
+node_modules
+.expo
+# Variabili d'ambiente e segreti locali
+.env
+.env*.local
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
