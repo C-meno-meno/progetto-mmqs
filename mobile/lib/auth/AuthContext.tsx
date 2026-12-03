@@ -37,7 +37,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Ripristino sessione salvata all'avvio.
   useEffect(() => {
-    (async () => {
+    // void: gli errori sono gestiti dentro l'IIFE (try/catch), la promise è volutamente ignorata.
+    void (async () => {
       try {
         const saved = await SecureStore.getItemAsync(TOKEN_KEY);
         if (saved) {
