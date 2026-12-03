@@ -46,7 +46,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setToken(saved);
         }
       } catch {
-        await SecureStore.deleteItemAsync(TOKEN_KEY); // token scaduto/non valido
+        // token scaduto/non valido: lo rimuoviamo; se anche la rimozione
+        // fallisce non c'è altro da fare, ma l'errore non deve restare non gestito.
+        try {
+          await SecureStore.deleteItemAsync(TOKEN_KEY);
+        } catch (e) {
+          console.warn('Impossibile rimuovere il token salvato', e);
+        }
       } finally {
         setInitializing(false);
       }
