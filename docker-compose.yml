@@ -30,7 +30,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://smartmobility:secret@db:5432/smartmobility
+      - DATABASE_URL=postgresql://smartmobility:${POSTGRES_PASSWORD:?Imposta POSTGRES_PASSWORD nel file .env}@db:5432/smartmobility
       - JWT_SECRET=${JWT_SECRET:-changeme}
       # Credenziali OAuth opzionali: se valorizzate, i token social vengono verificati davvero.
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
@@ -70,7 +70,7 @@ services:
       - "5432:5432"
     environment:
       - POSTGRES_USER=smartmobility
-      - POSTGRES_PASSWORD=secret
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Imposta POSTGRES_PASSWORD nel file .env}
       - POSTGRES_DB=smartmobility
     volumes:
       - postgres_data:/var/lib/postgresql/data

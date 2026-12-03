@@ -30,10 +30,11 @@ except ImportError:
     sys.exit(1)
 
 # ─── Configurazione ───────────────────────────────────────────────────────────
-DB_URL  = os.environ.get(
-    "DATABASE_URL",
-    "postgresql://smartmobility:secret@localhost:5432/smartmobility",
-)
+DB_URL  = os.environ.get("DATABASE_URL")  # [C01] nessuna password di default nel codice
+if not DB_URL:
+    print("[ERRORE] Imposta la variabile d'ambiente DATABASE_URL, per esempio:")
+    print("  postgresql://smartmobility:<password>@localhost:5432/smartmobility")
+    sys.exit(1)
 OUT_PDF = os.path.join(os.path.dirname(__file__), "qr_mezzi.pdf")
 
 VEHICLE_LABEL = {
