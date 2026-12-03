@@ -28,7 +28,7 @@ jobs:
 
       - name: Install JS dependencies
         working-directory: mobile
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # ── 3. Expo prebuild → genera la cartella ios/ nativa ─────────────────
       - name: Expo prebuild

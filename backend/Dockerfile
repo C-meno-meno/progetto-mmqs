@@ -14,7 +14,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# --only-binary: si installano solo wheel già compilate, senza eseguire script setup.py.
+RUN pip install --no-cache-dir --only-binary :all: -r requirements.txt
 
 COPY app ./app
 
