@@ -36,10 +36,24 @@ const END_TAGS: Record<string, string> = {
 };
 
 // ── Helper promo discount ─────────────────────────────────────────────────────
+const NUMBER_RE = /\d+(?:[.,]\d+)?/g;
+
+// Primo numero seguito (eventualmente dopo spazi) da "%". Scansione lineare:
+// la regex trova solo i numeri, il controllo su spazi e "%" è fatto a mano,
+// così non c'è backtracking su lunghe sequenze di cifre.
+function extractPercent(reward: string): number | null {
+  for (const m of reward.matchAll(NUMBER_RE)) {
+    let i = (m.index ?? 0) + m[0].length;
+    while (i < reward.length && /\s/.test(reward[i])) i++;
+    if (reward[i] === '%') return Number(m[0].replace(',', '.'));
+  }
+  return null;
+}
+
 function extractDiscount(reward: string, base: number): number {
   // Tenta di estrarre "X%" → sconto percentuale
-  const pct = reward.match(/(\d+(?:[.,]\d+)?)\s*%/);
-  if (pct) return Math.round(base * Number(pct[1].replace(',', '.')) / 100 * 100) / 100;
+  const pct = extractPercent(reward);
+  if (pct !== null) return Math.round(base * pct / 100 * 100) / 100;
   // Tenta di estrarre "€X" → sconto fisso
   const eur = reward.match(/[€]\s*(\d+(?:[.,]\d+)?)/);
   if (eur) return Math.min(Number(eur[1].replace(',', '.')), base);
