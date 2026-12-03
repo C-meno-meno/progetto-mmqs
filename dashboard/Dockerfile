@@ -8,9 +8,10 @@ WORKDIR /app
 RUN chown node:node /app
 USER node
 
-# Installa le dipendenze sfruttando la cache dei layer.
-COPY package.json ./
-RUN npm install
+# Installa le dipendenze sfruttando la cache dei layer: npm ci usa le versioni
+# bloccate in package-lock.json e --ignore-scripts non esegue gli script dei pacchetti.
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
 
 COPY . .
 
