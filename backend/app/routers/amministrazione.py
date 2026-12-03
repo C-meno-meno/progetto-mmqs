@@ -1,9 +1,5 @@
 """GestioneAmministrazione — statistiche e report aggregati (AP.01–AP.05).
 Tutte le route richiedono ruolo AMMINISTRAZIONE. Dati anonimi e aggregati (GDPR)."""
-import json
-import logging
-import urllib.parse
-import urllib.request
 from collections import Counter
 from datetime import datetime
 
@@ -12,16 +8,48 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..geocoding import geocode_first
 from ..deps import get_current_user, require_role
 from ..models import Ride, Segnalazione, User, Vehicle
 from ..schemas import SegnalazioneZonaIn, SegnalazioneZonaOut
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/amministrazione", tags=["amministrazione"],
     dependencies=[Depends(require_role("AMMINISTRAZIONE"))],
 )
+
+
+def _parse_periodo(from_date: str | None, to_date: str | None) -> tuple[datetime | None, datetime | None]:
+    """Valida il periodo dei report (YYYY-MM-DD). La data di fine e' inclusa fino alle 23:59.
+
+    [C11] Prima la stessa validazione era ripetuta in ogni endpoint.
+    Solleva 422 se una data non e' valida o se l'inizio e' successivo alla fine.
+    """
+    dt_from = dt_to = None
+    if from_date:
+        try:
+            dt_from = datetime.fromisoformat(from_date)
+        except ValueError:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "Formato data inizio non valido (atteso YYYY-MM-DD)",
+            )
+    if to_date:
+        try:
+            dt_to = datetime.fromisoformat(to_date).replace(
+                hour=23, minute=59, second=59, microsecond=999999,
+            )
+        except ValueError:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "Formato data fine non valido (atteso YYYY-MM-DD)",
+            )
+    if dt_from and dt_to and dt_from > dt_to:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "La data di inizio deve essere precedente alla data di fine",
+        )
+    return dt_from, dt_to
 
 
 @router.get("/statistiche/utilizzo")
@@ -138,31 +166,7 @@ def monitoraggio_frequenza(
             f"Tipo non valido. Valori ammessi: {', '.join(sorted(_VEHICLE_TYPES))}",
         )
 
-    dt_from = dt_to = None
-    if from_date:
-        try:
-            dt_from = datetime.fromisoformat(from_date)
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data inizio non valido (atteso YYYY-MM-DD)",
-            )
-    if to_date:
-        try:
-            dt_to = datetime.fromisoformat(to_date).replace(
-                hour=23, minute=59, second=59, microsecond=999999,
-            )
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data fine non valido (atteso YYYY-MM-DD)",
-            )
-
-    if dt_from and dt_to and dt_from > dt_to:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "La data di inizio deve essere precedente alla data di fine",
-        )
+    dt_from, dt_to = _parse_periodo(from_date, to_date)
 
     return {
         "tipo": vehicle_type,
@@ -187,52 +191,10 @@ def tratte_frequenza(
             f"Tipo non valido. Valori ammessi: {', '.join(sorted(_VEHICLE_TYPES))}",
         )
 
-    dt_from = dt_to = None
-    if from_date:
-        try:
-            dt_from = datetime.fromisoformat(from_date)
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data inizio non valido (atteso YYYY-MM-DD)",
-            )
-    if to_date:
-        try:
-            dt_to = datetime.fromisoformat(to_date).replace(
-                hour=23, minute=59, second=59, microsecond=999999,
-            )
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data fine non valido (atteso YYYY-MM-DD)",
-            )
-
-    if dt_from and dt_to and dt_from > dt_to:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "La data di inizio deve essere precedente alla data di fine",
-        )
+    dt_from, dt_to = _parse_periodo(from_date, to_date)
 
     return _top_tratte(db, vehicle_type, dt_from, dt_to, limit)
 
-
-def _geocode_first(address: str) -> tuple[float, float] | None:
-    """Chiama Nominatim OSM per risolvere un indirizzo testuale in coordinate.
-    Restituisce (lat, lng) del primo risultato, o None se nessun risultato."""
-    url = (
-        "https://nominatim.openstreetmap.org/search?"
-        + urllib.parse.urlencode({"q": address, "format": "json", "limit": 1})
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": "SmartMobilityApp/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            results = json.loads(resp.read())
-        if results:
-            return float(results[0]["lat"]), float(results[0]["lon"])
-    except Exception as exc:  # rete, timeout, JSON o campi mancanti
-        # [C11] Prima l'errore veniva ignorato senza traccia: ora resta nei log.
-        logger.warning("Geocoding Nominatim non riuscito: %s", exc)
-    return None
 
 
 @router.get("/report/mobilita")
@@ -250,30 +212,7 @@ def report_mobilita(
             f"Tipo non valido. Valori ammessi: {', '.join(sorted(_VEHICLE_TYPES))}",
         )
 
-    dt_from = dt_to = None
-    if from_date:
-        try:
-            dt_from = datetime.fromisoformat(from_date)
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data inizio non valido (atteso YYYY-MM-DD)",
-            )
-    if to_date:
-        try:
-            dt_to = datetime.fromisoformat(to_date).replace(
-                hour=23, minute=59, second=59, microsecond=999999,
-            )
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data fine non valido (atteso YYYY-MM-DD)",
-            )
-    if dt_from and dt_to and dt_from > dt_to:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "La data di inizio deve essere precedente alla data di fine",
-        )
+    dt_from, dt_to = _parse_periodo(from_date, to_date)
 
     return {
         "tipo": vehicle_type,
@@ -294,7 +233,7 @@ def segnala_zona(
     lat = payload.gps_lat
     lng = payload.gps_lng
     if lat is None or lng is None:
-        coords = _geocode_first(payload.zona)
+        coords = geocode_first(payload.zona)
         if coords:
             lat, lng = coords
 
@@ -336,24 +275,13 @@ def report_aggregato(
 ):
     """AP.05 — Report aggregato sulla mobilità con filtri temporali. Dati anonimi/aggregati."""
     q = db.query(Ride).filter(Ride.status == "completed")
-    # [C11] Una data non valida veniva ignorata in silenzio (report senza filtro):
-    # ora risponde 422 come report_tratte.
-    if from_date:
-        try:
-            q = q.filter(Ride.started_at >= datetime.fromisoformat(from_date))
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data inizio non valido (atteso YYYY-MM-DD)",
-            )
-    if to_date:
-        try:
-            q = q.filter(Ride.started_at <= datetime.fromisoformat(to_date))
-        except ValueError:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Formato data fine non valido (atteso YYYY-MM-DD)",
-            )
+    # [C11] Stessa validazione delle date degli altri report (prima le date non
+    # valide venivano ignorate in silenzio).
+    dt_from, dt_to = _parse_periodo(from_date, to_date)
+    if dt_from:
+        q = q.filter(Ride.started_at >= dt_from)
+    if dt_to:
+        q = q.filter(Ride.started_at <= dt_to)
     rides = q.all()
 
     tot_corse = len(rides)

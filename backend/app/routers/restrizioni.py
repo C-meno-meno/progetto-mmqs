@@ -1,20 +1,15 @@
 """GestioneRestrizioni — aree di restrizione geografica (AP.04).
 Lettura aperta a operatore/amministrazione; scrittura solo Amministrazione."""
-import json
-import logging
 import math
-import urllib.parse
-import urllib.request
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..geocoding import geocode_first
 from ..deps import get_current_user, require_role
 from ..models import AreaRestrizione, User
 from ..schemas import AreaRestrizioneConfiguraIn, AreaRestrizioneIn, AreaRestrizioneOut, AreaRestrizioneUpdate
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/aree-restrizione", tags=["restrizioni"])
 
@@ -56,23 +51,6 @@ def verifica_posizione(
     return {"restricted": len(hits) > 0, "aree": hits}
 
 
-def _geocode_first(address: str) -> tuple[float, float] | None:
-    """Nominatim OSM: restituisce (lat, lng) del primo risultato, o None."""
-    url = (
-        "https://nominatim.openstreetmap.org/search?"
-        + urllib.parse.urlencode({"q": address, "format": "json", "limit": 1})
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": "SmartMobilityApp/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            results = json.loads(resp.read())
-        if results:
-            return float(results[0]["lat"]), float(results[0]["lon"])
-    except Exception as exc:  # rete, timeout, JSON o campi mancanti
-        # [C11] Prima l'errore veniva ignorato senza traccia: ora resta nei log.
-        logger.warning("Geocoding Nominatim non riuscito: %s", exc)
-    return None
-
 
 @router.post("/configura", response_model=AreaRestrizioneOut, status_code=status.HTTP_201_CREATED)
 def configura_area(
@@ -88,7 +66,7 @@ def configura_area(
     if data.lat is not None and data.lng is not None:
         lat, lng = data.lat, data.lng
     else:
-        coords = _geocode_first(data.indirizzo)
+        coords = geocode_first(data.indirizzo)
         if coords is None:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
