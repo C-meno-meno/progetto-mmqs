@@ -120,8 +120,8 @@ export default function InserisciAreaRestrizioneScreen() {
   const [error,   setError]   = useState<string | null>(null);
 
   const dateError   = validaDal > validaAl;
-  const raggioParsed = parseInt(raggio, 10);
-  const raggioError = isNaN(raggioParsed) || raggioParsed < 1;
+  const raggioParsed = Number.parseInt(raggio, 10);
+  const raggioError = Number.isNaN(raggioParsed) || raggioParsed < 1;
 
   // Toggle multi-select tipologie mezzo
   const toggleVehicle = (vt: VehicleType) => {

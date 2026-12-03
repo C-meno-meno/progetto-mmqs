@@ -25,11 +25,11 @@ import { operatoreApi } from '@/lib/api/endpoints';
 
 // ── Validazione ───────────────────────────────────────────────────────────────
 function validate(soglia: string, punti: string): string | null {
-  const s = parseInt(soglia, 10);
-  const p = parseInt(punti, 10);
-  if (!soglia.trim() || isNaN(s) || s <= 0)
+  const s = Number.parseInt(soglia, 10);
+  const p = Number.parseInt(punti, 10);
+  if (!soglia.trim() || Number.isNaN(s) || s <= 0)
     return 'Il numero di corse deve essere un intero maggiore di zero.';
-  if (!punti.trim() || isNaN(p) || p <= 0)
+  if (!punti.trim() || Number.isNaN(p) || p <= 0)
     return 'I punti bonus devono essere un intero maggiore di zero.';
   return null;
 }
@@ -94,7 +94,7 @@ export default function AssegnaBonusScreen() {
     setLoading(true);
     try {
       const res = await operatoreApi.assegnaBonus(
-        token!, parseInt(soglia, 10), parseInt(punti, 10),
+        token!, Number.parseInt(soglia, 10), Number.parseInt(punti, 10),
       );
       setResult(res);
     } catch (e: any) {
@@ -162,7 +162,7 @@ export default function AssegnaBonusScreen() {
                 value={soglia}
                 onChange={v => { setSoglia(v); setError(null); setResult(null); }}
                 placeholder="Es. 5"
-                invalid={!!error && (parseInt(soglia, 10) <= 0 || !soglia.trim())}
+                invalid={!!error && (Number.parseInt(soglia, 10) <= 0 || !soglia.trim())}
               />
               <NumericField
                 icon="star-outline"
@@ -170,14 +170,14 @@ export default function AssegnaBonusScreen() {
                 value={punti}
                 onChange={v => { setPunti(v); setError(null); setResult(null); }}
                 placeholder="Es. 50"
-                invalid={!!error && (parseInt(punti, 10) <= 0 || !punti.trim())}
+                invalid={!!error && (Number.parseInt(punti, 10) <= 0 || !punti.trim())}
               />
             </View>
           )}
         </GlassCard>
 
         {/* Anteprima regola */}
-        {soglia && punti && parseInt(soglia, 10) > 0 && parseInt(punti, 10) > 0 && (
+        {soglia && punti && Number.parseInt(soglia, 10) > 0 && Number.parseInt(punti, 10) > 0 && (
           <GlassCard style={styles.previewCard}>
             <View style={styles.previewRow}>
               <Ionicons name="flash-outline" size={16} color={Colors.accent} />

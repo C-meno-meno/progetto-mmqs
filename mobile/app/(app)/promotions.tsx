@@ -47,9 +47,9 @@ export default function PromotionsScreen() {
 
   // ── Riscatto punti ─────────────────────────────────────────────────────────
   const handleRedeemPoints = async () => {
-    const amount = parseInt(redeemAmount, 10);
+    const amount = Number.parseInt(redeemAmount, 10);
     if (!token) { Alert.alert('Sessione scaduta', 'Effettua di nuovo l\'accesso.'); return; }
-    if (isNaN(amount) || amount < MIN_REDEEM) {
+    if (Number.isNaN(amount) || amount < MIN_REDEEM) {
       Alert.alert('Importo non valido', `Inserisci almeno ${MIN_REDEEM} punti.`);
       return;
     }

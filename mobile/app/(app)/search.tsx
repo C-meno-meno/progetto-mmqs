@@ -386,8 +386,8 @@ export default function SearchScreen() {
   const filteredVehicles = useMemo(() => {
     let list = [...allVehicles];
     if (typeFilter !== 'tutti')     list = list.filter(v => v.type === typeFilter);
-    if (batteryFilter !== 'tutti')  list = list.filter(v => v.batteryPct >= parseInt(batteryFilter));
-    if (distanceFilter !== 'tutti') list = list.filter(v => v.distanceToM <= parseInt(distanceFilter));
+    if (batteryFilter !== 'tutti')  list = list.filter(v => v.batteryPct >= Number.parseInt(batteryFilter, 10));
+    if (distanceFilter !== 'tutti') list = list.filter(v => v.distanceToM <= Number.parseInt(distanceFilter, 10));
     return list;
   }, [allVehicles, typeFilter, batteryFilter, distanceFilter]);
 
