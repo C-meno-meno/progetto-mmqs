@@ -10,10 +10,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc libpq-dev curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Utente non privilegiato con cui gira l'applicazione (il container non gira come root).
+RUN useradd --create-home --shell /usr/sbin/nologin appuser
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+
+USER appuser
 
 EXPOSE 8000
 
